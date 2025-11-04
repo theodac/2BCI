@@ -1,27 +1,57 @@
 # Project2BCI19
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 12.2.8.
+This repository now bundles an Angular front-end and an Express + MongoDB back-end used to exposer des ressources liées à une médiathèque d'animés.
 
-## Development server
+## Prérequis
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+- Node.js 16+
+- Une instance MongoDB (locale ou distante)
 
-## Code scaffolding
+Définissez les variables d'environnement suivantes selon votre contexte :
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- `MONGODB_URI` – chaîne de connexion MongoDB (par défaut `mongodb://127.0.0.1:27017`)
+- `MONGODB_DB` – nom de la base de données (par défaut `anime-library`)
+- `PORT` – port du serveur d'API (par défaut `4000`)
 
-## Build
+## API Express
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+### Installation des dépendances
 
-## Running unit tests
+```bash
+npm install
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### Peupler la base de données de démonstration
 
-## Running end-to-end tests
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27017" MONGODB_DB="anime-library" npm run seed:server
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+Le script crée un éditeur (« Kana Publishing ») et ajoute deux animés complets, incluant saisons, épisodes et liens vidéo simulés.
 
-## Further help
+### Lancer le serveur
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27017" MONGODB_DB="anime-library" npm run start:server
+```
+
+Le serveur répond sur `http://localhost:4000` et expose les endpoints suivants :
+
+| Méthode | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Vérification de l'état du service |
+| `GET` | `/api/animes` | Liste des animés avec résumé, genres et éditeur |
+| `GET` | `/api/animes/:animeId` | Détails complets d'un animé (slug ou ObjectId) |
+| `GET` | `/api/animes/:animeId/seasons` | Saisons disponibles pour un animé |
+| `GET` | `/api/animes/:animeId/seasons/:seasonNumber/episodes` | Épisodes d'une saison |
+| `GET` | `/api/animes/:animeId/seasons/:seasonNumber/episodes/:episodeNumber` | Détails d'un épisode, incluant l'URL du lecteur |
+
+L'identité de l'éditeur est fournie via le champ `publishedBy` sur toutes les réponses pertinentes.
+
+## Front-end Angular
+
+Les commandes héritées de la configuration Angular CLI restent disponibles :
+
+- `npm start` – démarre le serveur de développement Angular sur `http://localhost:4200/`
+- `npm run build` – produit un build de production dans `dist/`
+- `npm test` – lance la suite de tests Karma
